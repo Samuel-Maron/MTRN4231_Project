@@ -116,6 +116,25 @@ public:
 			constraints.joint_constraints.push_back(wrist_constraint);
 		}
 
+    // Sam's Constraints
+
+    if (str_contains(constraint_str, SAM)) {
+      moveit_msgs::msg::JointConstraint shoulder_pan_constraint;
+      shoulder_pan_constraint.joint_name = "shoulder_pan_joint";
+    
+			const double min_angle = 90 * M_PI / 180.0;
+			const double mid_angle = 0;
+			const double max_angle = 90 * M_PI / 180.0;   
+		
+			// Configure constraint
+			shoulder_pan_constraint.position = mid_angle;           // Center of range
+			shoulder_pan_constraint.tolerance_below = min_angle;
+			shoulder_pan_constraint.tolerance_above = max_angle;
+			shoulder_pan_constraint.weight = 1.0;
+
+			constraints.joint_constraints.push_back(shoulder_pan_constraint);
+    }
+
 		return constraints;
 	}
 
@@ -134,9 +153,9 @@ public:
 		// Common setup for all orientations
 		orientation_constraint.header.frame_id = move_group_->getPlanningFrame();
 		orientation_constraint.link_name = move_group_->getEndEffectorLink();
-		orientation_constraint.absolute_x_axis_tolerance = 0.001;
-		orientation_constraint.absolute_y_axis_tolerance = 0.001;
-		orientation_constraint.absolute_z_axis_tolerance = 0.001;
+		orientation_constraint.absolute_x_axis_tolerance = 0.01;
+		orientation_constraint.absolute_y_axis_tolerance = 0.01;
+		orientation_constraint.absolute_z_axis_tolerance = 0.01;
 		orientation_constraint.weight = 1;
 	
 		// Set orientation based on input parameter
@@ -144,7 +163,7 @@ public:
 		
 		if (str_contains(orien_constraint_str, DOWN)) {
 			// Facing downward: Z-axis pointing down (Roll=0, Pitch=π, Yaw=0)
-			q.setRPY(0, M_PI, 0);
+			q.setRPY(-M_PI, 0, M_PI/2);
 		} 
 		else if (str_contains(orien_constraint_str, LEFT)) {
 			// Facing left: X-axis pointing left (Roll=0, Pitch=0, Yaw=π/2)
@@ -339,6 +358,8 @@ private:
   const std::string ELBOW = "ELBOW";
   const std::string ORIEN = "ORIEN";
   const std::string WRIST_1= "WRIST1";
+  const std::string SAM = "SAM";
+
 };
 
 int main(int argc, char** argv)

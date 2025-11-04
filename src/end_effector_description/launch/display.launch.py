@@ -10,7 +10,7 @@ from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 
 # Toggle between simulated or real UR5e hardware
-use_fake = False
+use_fake = True
 use_fake_str = 'true'
 ur_type = 'ur10e'
 ip_address = 'yyy.yyy.yyy.yyy'

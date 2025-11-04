@@ -6,6 +6,8 @@ from custom_interface.msg import DiceResults
 from custom_interface.srv import MovementRequest
 from geometry_msgs.msg import Pose
 from tf_transformations import euler_from_quaternion
+import math
+home = [float(math.radians(-90)), float(math.radians(70.68)), float(math.radians(-70.21)), float(math.radians(-90)), float(0), float(0)]
 
 
 class Brain(Node):
@@ -104,22 +106,21 @@ class Brain(Node):
 
         # Final pose in x, y, z, r, p, y format
         pose_rpy = [
-            above_pose[0],
-            above_pose[1],
-            above_pose[2],
-            roll,
-            pitch,
-            yaw,
+            float(above_pose[0]),
+            float(above_pose[1]),
+            float(above_pose[2]),
+            float(roll),
+            float(pitch),
+            float(yaw),
         ]
 
-        if not self.call_move_service('cartesian', pose_rpy, '1'):
+        if not self.call_move_service('cartesian', pose_rpy, '0'):
             self.get_logger().warn("Move to dice (above) failed. Skipping.")
             return
 
         # Return home
         # ros2 service call /moveit_path_plan custom_interface/srv/MovementRequest "{command: 'joint', positions: [-1.3, 1.57, -1.83, -1.57, 0, 0], constraints_identifier: '0'}
-        positions = [-1.3, 1.57, -1.83, -1.57, 0, 0]
-        if not self.call_move_service('joint', positions, '0'):
+        if not self.call_move_service('joint', home, '0'):
             self.get_logger().warn("Return to home failed.")
 
         self.get_logger().info("Pickup complete.")
@@ -143,6 +144,38 @@ class Brain(Node):
             self.get_logger().error("Movement service call failed.")
             return False
 
+        
+    # ==============================================================
+    #   FAKE PICKUP FOR TESTING
+    # ==============================================================
+
+    def fake_pickup_dice(self):
+        """Simulate picking up a dice without actual movement."""
+        pose = [0.695, 0.044, 0.1, 3.14, 0, 0]
+        home = [float(math.radians(-90)), float(math.radians(70.68)), float(math.radians(-70.21)), float(math.radians(-90)), float(0), float(0)]
+
+        self.get_logger().info(
+            f"Picking up dice at "
+            f"({pose[0]:.3f}, {pose[1]:.3f}, {pose[2]:.3f})"
+        )
+
+        pose_rpy = [
+            float(pose[0]),
+            float(pose[1]),
+            float(pose[2]) + 0.05,  # 5 cm above
+            float(pose[3]),
+            float(pose[4]),
+            float(pose[5]),
+        ]
+
+
+        if not self.call_move_service('joint', home, '0'):
+            self.get_logger().warn("Move to home failed.")
+        if not self.call_move_service('cartesian', pose_rpy, 'ORIEN DOWN SAM'):
+            self.get_logger().warn("Move to dice (above) failed. Skipping.")
+        if not self.call_move_service('joint', home, '0'):
+            self.get_logger().warn("Move to home failed.")
+        return
 
 # ==============================================================
 #   MAIN
@@ -152,7 +185,7 @@ def main(args=None):
     rclpy.init(args=args)
     node = Brain()
     try:
-        node.run_game()
+        node.fake_pickup_dice()
     except KeyboardInterrupt:
         pass
     finally:
@@ -162,3 +195,4 @@ def main(args=None):
 
 if __name__ == "__main__":
     main()
+
